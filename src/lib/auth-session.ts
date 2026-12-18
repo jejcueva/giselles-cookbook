@@ -15,12 +15,13 @@ export type VerifiedSession = {
   role: SessionRole;
 };
 
-function getSessionSecret() {
+// The signing secret comes only from the environment: with a default committed here, anyone could forge a session.
+function getSessionSecret(): string {
   const secret = process.env.AUTH_SESSION_SECRET;
-  if (!secret && process.env.NODE_ENV === "production") {
-    throw new Error("AUTH_SESSION_SECRET is required");
+  if (!secret?.trim()) {
+    throw new Error("AUTH_SESSION_SECRET is required. Set it in .env.local or in the hosting environment.");
   }
-  return secret || "dev-only-cute-cookbook-session-secret";
+  return secret;
 }
 
 function toBase64Url(buffer: ArrayBuffer): string {

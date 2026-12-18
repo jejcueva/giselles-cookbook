@@ -2,20 +2,30 @@ import { normalizeAccountUsername } from "@/lib/onboarding-state";
 
 export type Account = "gisellemyluv" | "test" | "recruiter";
 
-function resolvePassword(envName: string, devFallback: string): string {
-  const value = process.env[envName];
-  if (value) return value;
-  if (process.env.NODE_ENV === "production") {
-    throw new Error(`${envName} is required in production`);
+// Passwords come only from the environment: a default committed here would be public.
+function requirePassword(user: Account, envName: string): string {
+  const configured = process.env[envName];
+  if (!configured) {
+    throw new Error(`${envName} is required. Set it in .env.local or in the hosting environment.`);
   }
-  return devFallback;
+
+  const expected = normalizePassword(user, configured);
+  // An empty expected password would match every input that also normalizes to empty.
+  if (!expected) {
+    throw new Error(
+      user === "gisellemyluv"
+        ? `${envName} must contain at least one digit, because only its digits are compared.`
+        : `${envName} must not be blank.`
+    );
+  }
+  return expected;
 }
 
 function getCredentials(): Record<Account, string> {
   return {
-    gisellemyluv: resolvePassword("AUTH_PASSWORD_GISELLEMYLUV", "01092026"),
-    test: resolvePassword("AUTH_PASSWORD_TEST", "test"),
-    recruiter: resolvePassword("AUTH_PASSWORD_RECRUITER", "recruiter"),
+    gisellemyluv: requirePassword("gisellemyluv", "AUTH_PASSWORD_GISELLEMYLUV"),
+    test: requirePassword("test", "AUTH_PASSWORD_TEST"),
+    recruiter: requirePassword("recruiter", "AUTH_PASSWORD_RECRUITER"),
   };
 }
 
@@ -27,11 +37,9 @@ function normalizePassword(user: Account, rawPassword: string): string {
 export function validateCredentials(rawUsername: string, rawPassword: string): Account | null {
   const username = normalizeAccountUsername(rawUsername) as Account;
   const credentials = getCredentials();
-  const expectedPassword = credentials[username];
-  if (!expectedPassword) return null;
+  if (!Object.hasOwn(credentials, username)) return null;
 
   const provided = normalizePassword(username, rawPassword);
-  const expected = normalizePassword(username, expectedPassword);
-  if (provided !== expected) return null;
+  if (provided !== credentials[username]) return null;
   return username;
 }

@@ -53,3 +53,16 @@ src/
 supabase/
   migrations/         # database schema
 ```
+
+## Sign-in configuration
+
+The app has no built-in logins or signing secret. Set these four values in `.env.local` for local development, and in the hosting environment for deployments:
+
+| Variable | Purpose |
+|----------|---------|
+| `AUTH_SESSION_SECRET` | Signs the session cookie. Use a long random value, for example from `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`. |
+| `AUTH_PASSWORD_GISELLEMYLUV` | Password for the `gisellemyluv` account. Only its digits are compared, so it needs at least one digit. |
+| `AUTH_PASSWORD_TEST` | Password for the `test` owner account. |
+| `AUTH_PASSWORD_RECRUITER` | Password for the read-only `recruiter` account. |
+
+A missing or blank value is an error in development as well as in production, so sign-in fails until all four are set. `.env.local` is ignored by git; never commit real values.
