@@ -141,6 +141,12 @@ describe("normalizeCoverUrl", () => {
     expect(normalizeCoverUrl("HTTP://blog.example/a.jpg")).toBe("https://blog.example/a.jpg");
   });
 
+  it("returns the URL as the browser parses it", () => {
+    expect(normalizeCoverUrl("https://Blog.Example/my soup.jpg")).toBe("https://blog.example/my%20soup.jpg");
+    expect(normalizeCoverUrl("https://blog.example/a\n.jpg")).toBe("https://blog.example/a.jpg");
+    expect(normalizeCoverUrl(`https://blog.example/${" ".repeat(700)}a.jpg`)).toBeNull();
+  });
+
   it.each([
     "data:image/png;base64,AAAA", "/images/a.jpg", "images/a.jpg", "//cdn.example/a.jpg", "blob:https://app.example/1",
     "ftp://blog.example/a.jpg", "javascript:alert(1)", "https://", "https://bad host/a.jpg", "", "   ",
@@ -251,7 +257,7 @@ describe("fromAiRecipe", () => {
     expect(input).toMatchObject({ cookTime: 30, prepTime: 15, servings: 4, calories: 350, protein: 22.5, carbs: 40.5, fat: null });
   });
 
-  it("cleans loose ingredients and ignores fields the form does not have", () => {
+  it("cleans loose ingredients and ignores fields the recipe block does not carry", () => {
     const input = fromAiRecipe({
       ...block, title: "  Stew ", notes: "From the AI", sourceUrl: "not a url", isFavorite: true, tags: ["x"],
       ingredients: [{ name: "Beef", amount: 1, unit: null, optional: true }, { name: " " }, "Carrots"],

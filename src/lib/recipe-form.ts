@@ -95,10 +95,10 @@ function cleanFields(raw: RawFields): EditableFields {
 
 export function normalizeCoverUrl(url: string | null | undefined): string | null {
   const candidate = (url ?? "").trim().replace(/^http:\/\//i, "https://");
-  if (!/^https:\/\//i.test(candidate) || candidate.length > MAX_URL_LENGTH) return null;
+  if (!/^https:\/\//i.test(candidate)) return null;
   try {
-    new URL(candidate);
-    return candidate;
+    const { href } = new URL(candidate);
+    return href.length <= MAX_URL_LENGTH ? href : null;
   } catch {
     return null;
   }
