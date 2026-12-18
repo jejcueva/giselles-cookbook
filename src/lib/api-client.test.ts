@@ -185,17 +185,14 @@ describe("responses", () => {
 describe("a 401", () => {
   const unauthorized = () => jsonReply(401, { error: "Unauthorized" });
 
-  it("sends the browser to /login, then throws", async () => {
+  it.each(calls.filter(({ name }) => name !== "share.get"))("from $name sends the browser to /login, then throws", async ({ run }) => {
     const assign = vi.fn();
     vi.stubGlobal("window", { location: { assign } });
-    fetchMock.mockImplementation(async () => unauthorized());
-    for (const run of [() => api.recipes.list(), () => api.recipes.setFavorite(id, true), () => api.uploads.presign({ name: "a.png", type: "image/png", size: 1 })]) {
-      assign.mockClear();
-      const error = await failure(run);
-      expect(error.status).toBe(401);
-      expect(error.message).toBe("Unauthorized");
-      expect(assign).toHaveBeenCalledExactlyOnceWith("/login");
-    }
+    fetchMock.mockResolvedValue(unauthorized());
+    const error = await failure(run);
+    expect(error.status).toBe(401);
+    expect(error.message).toBe("Unauthorized");
+    expect(assign).toHaveBeenCalledExactlyOnceWith("/login");
   });
 
   it("does not redirect for share.get", async () => {
