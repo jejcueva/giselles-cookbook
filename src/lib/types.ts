@@ -28,6 +28,10 @@ export type Recipe = {
 export type RecipeSummary = Pick<Recipe,
   "id" | "title" | "coverImage" | "isFavorite" | "categoryIds" | "createdAt"
 >;
+export type SharedRecipe = Pick<Recipe,
+  "id" | "title" | "coverImage" | "ingredients" | "instructions" | "notes"
+  | "cookTime" | "prepTime" | "servings" | "calories" | "protein" | "carbs" | "fat"
+>;
 export type Category = { id: string; name: string; emoji: string | null; createdAt: string };
 export type CreateRecipeInput = Omit<Recipe, "id" | "createdAt" | "updatedAt">;
 export type RecipePatch = Partial<CreateRecipeInput>;
